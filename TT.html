@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>บันทึกการแจ้งขอเปลี่ยนแปลงได</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --form-bg: #ffffff;
+            --panel-bg: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            --input-bg: #f8f9fa;
+            --input-focus-glow: rgba(106, 17, 203, 0.25);
+            --text-dark: #343a40;
+            --text-light: #6c757d;
+            --border-color: #dee2e6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f3f5;
+        }
+
+        .page-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .info-panel {
+            flex: 0 0 38%;
+            background: var(--panel-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+            position: relative; /* สำคัญสำหรับตำแหน่งของ logo */
+            overflow: hidden;
+        }
+        
+        /* ลายเส้นกราฟิก */
+        .info-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("https://img2.pic.in.th/pic/Pngtreeglass-broken-effect-decoration_5447210.png");
+            background-position: center;
+            background-size: cover;
+            opacity: 0.3; /* ปรับความจางของลายเส้น */
+            mix-blend-mode: screen; /* ทำให้ลายเส้นดูกลืนไปกับพื้นหลัง */
+        }
+
+        /* --- ✨ เพิ่ม CSS สำหรับ Logo ✨ --- */
+        .info-panel .logo {
+            position: absolute;
+            top: 20px; /* ระยะห่างจากด้านบน */
+            left: 20px; /* ระยะห่างจากด้านซ้าย */
+            width: 100px; /* ขนาดของโลโก้ */
+            height: auto;
+            z-index: 3; /* ให้โลโก้อยู่ด้านบนสุด */
+            filter: drop-shadow(0 0 5px rgba(0,0,0,0.3)); /* เพิ่มเงาเล็กน้อยเพื่อให้เด่นขึ้น */
+        }
+
+        .info-panel .icon, .info-panel h2, .info-panel p {
+            position: relative;
+            z-index: 2;
+        }
+
+        .info-panel .icon {
+            width: 70px;
+            height: 70px;
+            margin-bottom: 25px;
+        }
+        
+        .info-panel h2 {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .info-panel p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            opacity: 0.9;
+            max-width: 350px;
+        }
+
+        .form-panel {
+            flex: 1;
+            padding: 50px 60px;
+            overflow-y: auto;
+            background-color: var(--form-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .form-content {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .form-content h1 {
+            color: var(--text-dark);
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-meta-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .meta-item label {
+           font-weight: 500;
+           color: var(--text-light);
+           display: inline !important;
+           margin-bottom: 0 !important;
+        }
+        
+        .meta-item input {
+            font-family: 'Sarabun', sans-serif;
+            border: 1px solid var(--border-color) !important;
+            background-color: var(--input-bg) !important;
+            padding: 8px 12px !important;
+            border-radius: 8px !important;
+            font-weight: 700 !important;
+            color: var(--text-dark) !important;
+            font-size: 1em !important;
+            width: 170px !important;
+            text-align: center !important;
+        }
+
+        .meta-item input:focus {
+             outline: none !important;
+             box-shadow: 0 0 0 3px var(--input-focus-glow) !important;
+             border-color: var(--secondary-color) !important;
+        }
+        
+        fieldset {
+            border: none;
+            margin-bottom: 30px;
+        }
+        
+        legend {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding: 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        .form-group {
+            position: relative;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 0.95em;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 42px;
+            width: 20px;
+            height: 20px;
+            color: #adb5bd;
+            transition: color 0.3s;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 15px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--input-bg);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+
+        .form-group.has-icon input {
+            padding-left: 50px;
+        }
+        
+        .form-group.has-icon input:focus + .input-icon {
+            color: var(--primary-color);
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px var(--input-focus-glow);
+        }
+        
+        input:read-only {
+            cursor: not-allowed;
+            color: var(--text-light);
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 16px;
+            background: var(--panel-bg);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .submit-button:hover {
+            box-shadow: 0 10px 25px rgba(106, 17, 203, 0.3);
+            transform: translateY(-4px);
+        }
+        
+        @media (max-width: 1200px) {
+            .info-panel { flex: 0 0 40%; }
+            .form-panel { padding: 40px; }
+        }
+
+        @media (max-width: 992px) {
+            .page-container { flex-direction: column; }
+            .info-panel { flex: 0 0 auto; height: auto; padding: 50px 30px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+         @media (max-width: 600px) {
+            .form-meta-container {
+                justify-content: flex-start;
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(17, 24, 39, 0.4);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 2rem 2.5rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 700px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .modal-header .icon-wrapper {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+        .modal-header p {
+            color: var(--text-light);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            max-height: 40vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .summary-label {
+            font-size: 0.9em;
+            font-weight: 500;
+            color: var(--text-light);
+            margin-bottom: 0.25rem;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            font-size: 1em;
+            color: var(--text-dark);
+            background-color: var(--input-bg);
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            word-break: break-word;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .modal-actions button {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .modal-actions .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        }
+        .modal-actions .btn-primary:hover {
+            background-color: #3730a3;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+        
+        .modal-actions .btn-secondary {
+            background-color: transparent;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+        }
+        .modal-actions .btn-secondary:hover {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-container">
+        
+        <aside class="info-panel">
+            <img src="https://img2.pic.in.th/pic/images-removebg-preview6f60794d15581bfe.png" alt="Company Logo" class="logo">
+
+            <svg class="icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor"><path d="M14.739 20.8412C15.2043 21.0531 15.7513 21.0017 16.1627 20.7022L19.3373 18.2978C19.7487 17.9983 20.0003 17.5029 20.0003 16.9722V7.0278C20.0003 6.49714 19.7487 6.00168 19.3373 5.70218L16.1627 3.29782C15.7513 2.99832 15.2043 2.94686 14.739 3.15878C14.2737 3.3707 14.0003 3.82955 14.0003 4.33333V19.6667C14.0003 20.1705 14.2737 20.6293 14.739 20.8412Z" stroke-width="2"></path><path d="M9.26101 20.8412C8.79574 21.0531 8.24875 21.0017 7.8373 20.7022L4.6627 18.2978C4.25126 17.9983 4 17.5029 4 16.9722V7.0278C4 6.49714 4.25126 6.00168 4.6627 5.70218L7.8373 3.29782C8.24875 2.99832 8.79574 2.94686 9.26101 3.15878C9.72628 3.3707 10 3.82955 10 4.33333V19.6667C10 20.1705 9.72628 20.6293 9.26101 20.8412Z" stroke-width="2"></path></svg>
+            <h2>Engineering Change Notice</h2>
+            <p>การแจ้งขอเปลี่ยนแปลงใดๆ ที่เกี่ยวข้องกับการผลิตเชิงวิศวกรรม</p>
+        </aside>
+
+        <main class="form-panel">
+            <div class="form-content">
+                <h1>แบบฟอร์มแจ้งขอเปลี่ยนแปลง</h1>
+                
+                <div class="form-meta-container">
+                    <div class="meta-item">
+                        <label for="docId">เลขที่เอกสาร:</label>
+                        <input type="text" id="docId" name="docId" readonly>
+                    </div>
+                    <div class="meta-item">
+                        <label for="requestDate">วันที่แจ้ง:</label>
+                        <input type="text" id="requestDate" name="requestDate" readonly>
+                    </div>
+                </div>
+
+                <form id="mainForm" action="#" method="POST">
+                    
+                    <fieldset>
+                        <legend>ข้อมูลคำร้อง</legend>
+                        <div class="form-grid">
+                            <div class="form-group has-icon">
+                                <label for="department">หน่วยงาน</label>
+                                <input type="text" id="department" name="department" required>
+                                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                            </div>
+                            <div class="form-group has-icon">
+                                <label for="requester">ผู้แจ้ง</label>
+                                <input type="text" id="requester" name="requester" required>
+                                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            </div>
+                        </div>
+                    </fieldset>
+                    
+                    <fieldset>
+                        <legend>ข้อมูลผลิตภัณฑ์/ลูกค้า</legend>
+                        <div class="form-grid">
+                            <div class="form-group has-icon">
+                                <label for="productCode">รหัสสินค้า</label>
+                                <input type="text" id="productCode" name="productCode" required>
+                                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                            </div>
+                             <div class="form-group has-icon">
+                                <label for="revision">ครั้งที่แก้ไข</label>
+                                <input type="number" id="revision" name="revision" min="1" required>
+                                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+                            </div>
+                            <div class="form-group full-width has-icon">
+                                <label for="productName">ชื่อสินค้า</label>
+                                <input type="text" id="productName" name="productName" required>
+                                <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                            </div>
+                            <div class="form-group full-width has-icon">
+                                <label for="customerName">ชื่อลูกค้า</label>
+                                <input type="text" id="customerName" name="customerName" required>
+                                 <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
+                            </div>
+                        </div>
+                    </fieldset>
+                    
+                     <fieldset>
+                        <legend>รายละเอียดการเปลี่ยนแปลง</legend>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="reasonForChange">เหตุผลในการขอเปลี่ยนแปลง</label>
+                                <textarea id="reasonForChange" name="reasonForChange" rows="4" required></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="changeDetails">รายละเอียดการเปลี่ยนแปลง</label>
+                                <textarea id="changeDetails" name="changeDetails" rows="4" required></textarea>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <div class="form-group full-width">
+                        <button type="submit" class="submit-button">
+                            <span>ส่งข้อมูลคำร้อง</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <div id="confirmationModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+                </div>
+                <div>
+                    <h2>ยืนยันข้อมูล</h2>
+                    <p>กรุณาตรวจสอบความถูกต้องก่อนยืนยันการส่ง</p>
+                </div>
+            </div>
+            <div id="summaryContent" class="summary-grid">
+                </div>
+            <div class="modal-actions">
+                <button id="cancelSubmit" class="btn-secondary">แก้ไขข้อมูล</button>
+                <button id="confirmSubmit" class="btn-primary">ยืนยันและส่ง</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mainForm = document.getElementById('mainForm');
+            const dateInput = document.getElementById('requestDate');
+            const docIdInput = document.getElementById('docId');
+            
+            const modal = document.getElementById('confirmationModal');
+            const summaryContent = document.getElementById('summaryContent');
+            const confirmBtn = document.getElementById('confirmSubmit');
+            const cancelBtn = document.getElementById('cancelSubmit');
+            
+            const localStorageKey = 'engineeringChangeNoticeLastId';
+
+            function setCurrentDate() {
+                const today = new Date();
+                const day = String(today.getDate()).padStart(2, '0');
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const year = today.getFullYear() + 543;
+                dateInput.value = `${day}/${month}/${year}`;
+            }
+
+            function loadDocumentId() {
+                let lastId = parseInt(localStorage.getItem(localStorageKey) || '0');
+                let currentId = lastId + 1;
+                docIdInput.value = `ECN-${String(currentId).padStart(4, '0')}`;
+            }
+            
+            function executeSubmit() {
+                let lastId = parseInt(localStorage.getItem(localStorageKey) || '0');
+                let newIdToSave = lastId + 1;
+                
+                localStorage.setItem(localStorageKey, newIdToSave);
+                alert(`ส่งข้อมูลสำเร็จ! เอกสารเลขที่ ${docIdInput.value} ถูกบันทึกแล้ว`);
+                
+                mainForm.reset();
+                setCurrentDate();
+                loadDocumentId();
+                closeModal();
+            }
+
+            function showModal() {
+                modal.classList.add('active');
+            }
+            function closeModal() {
+                modal.classList.remove('active');
+            }
+
+            mainForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                const formData = {
+                    'เลขที่เอกสาร': docIdInput.value,
+                    'วันที่แจ้ง': dateInput.value,
+                    'หน่วยงาน': document.getElementById('department').value,
+                    'ผู้แจ้ง': document.getElementById('requester').value,
+                    'รหัสสินค้า': document.getElementById('productCode').value,
+                    'ครั้งที่แก้ไข': document.getElementById('revision').value,
+                    'ชื่อสินค้า': document.getElementById('productName').value,
+                    'ชื่อลูกค้า': document.getElementById('customerName').value,
+                    'เหตุผลในการขอเปลี่ยนแปลง': document.getElementById('reasonForChange').value,
+                    'รายละเอียดการเปลี่ยนแปลง': document.getElementById('changeDetails').value,
+                };
+
+                summaryContent.innerHTML = '';
+                for (const key in formData) {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'summary-item';
+                    
+                    const labelSpan = document.createElement('div');
+                    labelSpan.className = 'summary-label';
+                    labelSpan.textContent = key;
+
+                    const valueDiv = document.createElement('div');
+                    valueDiv.className = 'summary-value';
+                    valueDiv.textContent = formData[key] || '-';
+
+                    itemDiv.appendChild(labelSpan);
+                    itemDiv.appendChild(valueDiv);
+                    summaryContent.appendChild(itemDiv);
+                }
+                
+                showModal();
+            });
+
+            confirmBtn.addEventListener('click', executeSubmit);
+            cancelBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+
+            setCurrentDate();
+            loadDocumentId();
+        });
+    </script>
+
+</body>
+</html>
