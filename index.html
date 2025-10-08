@@ -541,6 +541,9 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // --- ✨ วาง URL ของ Web App ของคุณที่นี่ ✨ ---
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyz6XeRDZL7CllCTZuuKPtyPwie18Pj2aGaKS5Rl_a58RgZaoSR817wHLBmPUfJu6YH/exec';
+
             const mainForm = document.getElementById('mainForm');
             const dateInput = document.getElementById('requestDate');
             const docIdInput = document.getElementById('docId');
@@ -550,8 +553,6 @@
             const confirmBtn = document.getElementById('confirmSubmit');
             const cancelBtn = document.getElementById('cancelSubmit');
             
-            const localStorageKey = 'engineeringChangeNoticeLastId';
-
             function setCurrentDate() {
                 const today = new Date();
                 const day = String(today.getDate()).padStart(2, '0');
@@ -560,23 +561,57 @@
                 dateInput.value = `${day}/${month}/${year}`;
             }
 
+            // --- ✨ ฟังก์ชันดึงเลข ID ใหม่จาก Google Sheet ✨ ---
             function loadDocumentId() {
-                let lastId = parseInt(localStorage.getItem(localStorageKey) || '0');
-                let currentId = lastId + 1;
-                docIdInput.value = `ECN-${String(currentId).padStart(4, '0')}`;
+                // แสดงสถานะกำลังโหลด
+                docIdInput.value = 'Loading...';
+                
+                // ส่ง GET request ไปที่ Apps Script เพื่อขอเลข ID ล่าสุด
+                fetch(SCRIPT_URL)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.result === 'success') {
+                            docIdInput.value = data.nextDocId;
+                        } else {
+                            throw new Error(data.message || 'ไม่สามารถดึงเลข ID ใหม่ได้');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching new document ID:', error);
+                        docIdInput.value = 'Error!';
+                        alert('เกิดข้อผิดพลาดในการดึงเลขที่เอกสาร: ' + error.message);
+                    });
             }
             
             function executeSubmit() {
-                let lastId = parseInt(localStorage.getItem(localStorageKey) || '0');
-                let newIdToSave = lastId + 1;
-                
-                localStorage.setItem(localStorageKey, newIdToSave);
-                alert(`ส่งข้อมูลสำเร็จ! เอกสารเลขที่ ${docIdInput.value} ถูกบันทึกแล้ว`);
-                
-                mainForm.reset();
-                setCurrentDate();
-                loadDocumentId();
-                closeModal();
+                const formData = new FormData(mainForm);
+                formData.append('docId', docIdInput.value);
+                formData.append('requestDate', dateInput.value);
+
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'กำลังบันทึก...';
+
+                fetch(SCRIPT_URL, { method: 'POST', body: formData })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.result === 'success') {
+                            alert(`ส่งข้อมูลสำเร็จ! เอกสารเลขที่ ${docIdInput.value} ถูกบันทึกแล้ว`);
+                            mainForm.reset();
+                            setCurrentDate();
+                            loadDocumentId(); // ดึงเลข ID ใหม่จาก Server สำหรับการกรอกครั้งต่อไป
+                            closeModal();
+                        } else {
+                            throw new Error('การส่งข้อมูลไม่สำเร็จ');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('เกิดข้อผิดพลาด: ' + error.message);
+                    })
+                    .finally(() => {
+                        confirmBtn.disabled = false;
+                        confirmBtn.textContent = 'ยืนยันการส่ง';
+                    });
             }
 
             function showModal() {
@@ -589,8 +624,8 @@
             mainForm.addEventListener('submit', function(event) {
                 event.preventDefault();
 
-                const formData = {
-                    'เลขที่เอกสาร': docIdInput.value,
+                const formDataForSummary = {
+                    'เอกสารเลขที่': docIdInput.value,
                     'วันที่แจ้ง': dateInput.value,
                     'หน่วยงาน': document.getElementById('department').value,
                     'ผู้แจ้ง': document.getElementById('requester').value,
@@ -603,20 +638,20 @@
                 };
 
                 summaryContent.innerHTML = '';
-                for (const key in formData) {
+                for (const key in formDataForSummary) {
                     const itemDiv = document.createElement('div');
                     itemDiv.className = 'summary-item';
                     
-                    const labelSpan = document.createElement('div');
+                    const labelSpan = document.createElement('span');
                     labelSpan.className = 'summary-label';
                     labelSpan.textContent = key;
 
-                    const valueDiv = document.createElement('div');
-                    valueDiv.className = 'summary-value';
-                    valueDiv.textContent = formData[key] || '-';
+                    const valueSpan = document.createElement('span');
+                    valueSpan.className = 'summary-value';
+                    valueSpan.textContent = formDataForSummary[key] || '-';
 
                     itemDiv.appendChild(labelSpan);
-                    itemDiv.appendChild(valueDiv);
+                    itemDiv.appendChild(valueSpan);
                     summaryContent.appendChild(itemDiv);
                 }
                 
@@ -632,7 +667,7 @@
             });
 
             setCurrentDate();
-            loadDocumentId();
+            loadDocumentId(); // เรียกใช้ฟังก์ชันใหม่
         });
     </script>
 
